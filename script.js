@@ -1223,7 +1223,7 @@ async function clubSitzungPruefen() {
 
     try {
         const antwort = await fetch(
-            CLUB_API + "/api/auth/status",
+            ACCESS_API + "/api/auth/status",
             {
                 headers: {
                     "Authorization": "Bearer " + token
@@ -1264,7 +1264,7 @@ if (clubAktivieren) {
 
         try {
             const antwort = await fetch(
-                CLUB_API + "/api/access/activate",
+                ACCESS_API + "/api/access/activate",
                 {
                     method: "POST",
                     headers: {
@@ -1312,7 +1312,7 @@ if (clubAbmelden) {
         try {
             if (token) {
                 await fetch(
-                    CLUB_API + "/api/auth/logout",
+                    ACCESS_API + "/api/auth/logout",
                     {
                         method: "POST",
                         headers: {
