@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -647,3 +646,96 @@ spielbereich-neu button {
     }
 }
 
+
+
+/* DartVexo – Dart-Cricket */
+.cricket-tafel-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 18px 0;
+    border: 1px solid #526575;
+    border-radius: 12px;
+}
+
+.cricket-tafel {
+    width: 100%;
+    min-width: 290px;
+    border-collapse: collapse;
+    text-align: center;
+    background: var(--karte);
+}
+
+.cricket-tafel th,
+.cricket-tafel td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #526575;
+    font-size: 17px;
+}
+
+.cricket-tafel thead th,
+.cricket-tafel tfoot th,
+.cricket-tafel tfoot td {
+    color: var(--gelb);
+    font-weight: 800;
+    background: var(--kopf);
+}
+
+.cricket-tafel tbody th {
+    color: var(--text);
+    width: 25%;
+}
+
+.cricket-tafel td {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.cricket-tafel td.cricket-geschlossen {
+    color: var(--gelb);
+    background: rgba(240, 180, 41, 0.12);
+}
+
+.cricket-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.cricket-buttons button {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #526575;
+    border-radius: 9px;
+    background: var(--karte);
+    color: var(--text);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.cricket-buttons button:last-child {
+    background: var(--gelb);
+    color: var(--hintergrund);
+    border-color: var(--gelb);
+}
+
+.cricket-buttons button:hover {
+    border-color: var(--gelb);
+}
+
+@media (max-width: 560px) {
+    .cricket-tafel th,
+    .cricket-tafel td {
+        padding: 10px 6px;
+        font-size: 15px;
+    }
+
+    .cricket-tafel td {
+        font-size: 20px;
+    }
+
+    .cricket-buttons {
+        grid-template-columns: 1fr;
+    }
+}
