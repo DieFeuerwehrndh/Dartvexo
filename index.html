@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -203,9 +202,14 @@
 
                 <button
                     class="spielkarte"
-                    data-mode="stats"
+                    data-mode="cricket"
                     type="button"
                 >
+                    <span class="symbol">🎯</span>
+                    <span class="karten-titel">Dart-Cricket</span>
+                    <span class="beschreibung">Cricket gegen Freunde oder den Bot spielen</span>
+                    <span class="level-hinweis">Patreon-Level 4</span>
+                </button>
 
             </div>
         </section>
@@ -550,47 +554,85 @@
         </section>
 
         <section
-            id="statsBereich"
+            id="cricketBereich"
             class="info-karte spielbereich-neu"
             hidden
         >
-            <h2>Deine Statistiken</h2>
-            <p>Hier siehst du deine bisherigen Fortschritte bei DartVexo.</p>
+            <h2>🎯 Dart-Cricket</h2>
+            <p>Schließe die Zahlen 15 bis 20 und Bull. Wer alle Felder geschlossen hat und mindestens so viele Punkte wie der Gegner besitzt, gewinnt.</p>
 
-            <div class="stats-grid">
-                <div class="stats-karte">
-                    <span>Gespielte X01-Legs</span>
-                    <strong id="statsX01Legs">0</strong>
-                </div>
+            <label for="cricketSpielmodus">Spielmodus</label>
+            <select id="cricketSpielmodus">
+                <option value="two">Zwei Spieler</option>
+                <option value="bot">Gegen den Bot</option>
+            </select>
 
-                <div class="stats-karte">
-                    <span>X01-Siege</span>
-                    <strong id="statsX01Siege">0</strong>
-                </div>
-
-                <div class="stats-karte">
-                    <span>Checkout-Aufgaben</span>
-                    <strong id="statsCheckoutAufgaben">0</strong>
-                </div>
-
-                <div class="stats-karte">
-                    <span>Erfolgreiche Checkouts</span>
-                    <strong id="statsCheckoutErfolge">0</strong>
-                </div>
-
-                <div class="stats-karte">
-                    <span>Höchste Aufnahme</span>
-                    <strong id="statsHoechsteAufnahme">0</strong>
-                </div>
-
-                <div class="stats-karte">
-                    <span>Checkout-Quote</span>
-                    <strong id="statsCheckoutQuote">0 %</strong>
-                </div>
+            <div id="cricketBotEinstellungen">
+                <label for="cricketBotSchwierigkeit">Bot-Schwierigkeit</label>
+                <select id="cricketBotSchwierigkeit">
+                    <option value="leicht">Leicht</option>
+                    <option value="mittel" selected>Mittel</option>
+                    <option value="schwer">Schwer</option>
+                </select>
             </div>
 
+            <div class="spiel-kopf cricket-kopf">
+                <strong id="cricketSpielerAnzeige">Am Zug: Spieler 1</strong>
+                <button id="cricketNeustart" type="button">Neues Spiel</button>
+            </div>
+
+            <div class="cricket-tafel-wrap">
+                <table class="cricket-tafel">
+                    <thead>
+                        <tr>
+                            <th>Zahl</th>
+                            <th id="cricketNameX">Spieler 1</th>
+                            <th id="cricketNameO">Spieler 2</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cricketTabelle"></tbody>
+                    <tfoot>
+                        <tr>
+                            <th>Punkte</th>
+                            <td id="cricketPunkteX">0</td>
+                            <td id="cricketPunkteO">0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <p id="cricketDarts">Noch keine Darts in dieser Aufnahme.</p>
+
+            <h3>Treffer eingeben</h3>
+            <label for="cricketZiel">Zielfeld</label>
+            <select id="cricketZiel">
+                <option value="20">20</option>
+                <option value="19">19</option>
+                <option value="18">18</option>
+                <option value="17">17</option>
+                <option value="16">16</option>
+                <option value="15">15</option>
+                <option value="B">Bull</option>
+            </select>
+
+            <label for="cricketRing">Trefferart</label>
+            <select id="cricketRing">
+                <option value="1">Single</option>
+                <option value="2">Double</option>
+                <option value="3">Triple</option>
+            </select>
+
+            <div class="cricket-buttons">
+                <button id="cricketBull" type="button">Bull 25</button>
+                <button id="cricketBullseye" type="button">Bullseye 50</button>
+                <button id="cricketMiss" type="button">Daneben (0)</button>
+                <button id="cricketEintragen" type="button">Treffer eintragen</button>
+            </div>
+
+            <p id="cricketMeldung" aria-live="polite">Spieler 1 beginnt.</p>
+
             <button
-                id="statsZurueck"
+                id="cricketZurueck"
                 type="button"
                 class="zurueck-button"
             >
@@ -721,7 +763,8 @@
             "Schön, dass du DartVexo nutzt!",
             "Bereit für einen treffsicheren Tag!",
             "Viel Spaß bei deiner nächsten Runde!",
-            "Lust auf eine 180?"
+            "Lust auf eine 180?",
+            "Komm doch auf unseren Discord Server!!"
         ];
 
         const dartvexoWoerter = [
@@ -737,7 +780,7 @@
             "Dartmoment", "Zielgenauigkeit", "Siegerwurf",
             "Dartfreude", "Dartprofi", "Spielstart",
             "Dartchallenge", "Darttraining", "Dartmeister",
-            "DartVexo", "DartAction", "DartSpirit", "DartLegende", "180!!"
+            "DartVexo", "DartAction", "DartSpirit", "DartLegende", "180!!", "Discord??"
         ];
 
         function dartvexoZufall(array) {
