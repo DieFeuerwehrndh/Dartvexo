@@ -41,13 +41,13 @@ function alleSpielbereicheSchliessen() {
     if (statsBereich) statsBereich.hidden = true;
 }
 
-// Zurück zum Spielmenü
-function showMenu() {
+// Zurück zur Startseite
+function showStartseite() {
     alleSpielbereicheSchliessen();
 
-    if (spielbereich) spielbereich.hidden = false;
     if (begruessung) begruessung.hidden = false;
-    if (infoKarte) infoKarte.hidden = false;
+    if (spielbereich) spielbereich.hidden = true;
+    if (infoKarte) infoKarte.hidden = true;
 
     spielkarten.forEach(function (karte) {
         karte.setAttribute("aria-pressed", "false");
@@ -57,6 +57,65 @@ function showMenu() {
         top: 0,
         behavior: "smooth"
     });
+}
+
+// Spiele-Auswahl anzeigen
+function showSpiele() {
+    alleSpielbereicheSchliessen();
+
+    if (begruessung) begruessung.hidden = true;
+    if (spielbereich) spielbereich.hidden = false;
+    if (infoKarte) infoKarte.hidden = true;
+
+    spielkarten.forEach(function (karte) {
+        karte.setAttribute("aria-pressed", "false");
+    });
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// Einstellungen anzeigen
+function showEinstellungen() {
+    alleSpielbereicheSchliessen();
+
+    if (begruessung) begruessung.hidden = true;
+    if (spielbereich) spielbereich.hidden = true;
+    if (infoKarte) infoKarte.hidden = false;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// Spielbereiche kehren zur Spiele-Auswahl zurück.
+function showMenu() {
+    showSpiele();
+}
+
+// Startseiten-Navigation
+const spieleOeffnenButton = document.getElementById("spieleOeffnen");
+const einstellungenOeffnenButton = document.getElementById("einstellungenOeffnen");
+const spieleZurStartseiteButton = document.getElementById("spieleZurStartseite");
+const einstellungenZurStartseiteButton = document.getElementById("einstellungenZurStartseite");
+
+if (spieleOeffnenButton) {
+    spieleOeffnenButton.addEventListener("click", showSpiele);
+}
+
+if (einstellungenOeffnenButton) {
+    einstellungenOeffnenButton.addEventListener("click", showEinstellungen);
+}
+
+if (spieleZurStartseiteButton) {
+    spieleZurStartseiteButton.addEventListener("click", showStartseite);
+}
+
+if (einstellungenZurStartseiteButton) {
+    einstellungenZurStartseiteButton.addEventListener("click", showStartseite);
 }
 
 
