@@ -1,0 +1,781 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DartVexo – Dein Dart-Spiel</title>
+
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <link rel="stylesheet" href="style.css">
+
+    <meta name="theme-color" content="#1b2732">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="DartVexo">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        .hauptnavigation {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .hauptbutton {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            width: 100%;
+            padding: 20px;
+            text-align: left;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+
+        .hauptbutton .symbol {
+            font-size: 1.8rem;
+        }
+
+        .hauptbutton .karten-titel {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .hauptbutton .beschreibung {
+            opacity: .8;
+        }
+
+        .seiten-kopf {
+            margin-bottom: 16px;
+        }
+
+        .spiel-liste {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: stretch;
+            gap: 16px;
+            width: 100%;
+            max-height: none;
+            overflow: visible;
+            padding: 4px 3px 18px;
+        }
+
+        .spiel-liste .spielkarte {
+            width: 100%;
+            min-width: 0;
+            min-height: 145px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+            gap: 8px;
+            flex-shrink: 0;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 699px) {
+            .spiel-liste {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .level-hinweis {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: .85rem;
+            opacity: .75;
+        }
+
+        .club-einstellungen,
+        .patreon-einstellungen {
+            margin-top: 24px;
+        }
+
+        .club-einstellungen input,
+        .club-einstellungen button,
+        .club-einstellungen select {
+            margin-bottom: 12px;
+        }
+
+        @media (min-width: 700px) {
+            .hauptnavigation {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="kopf">
+        <div>
+            <h1><span>Dart</span>Vexo</h1>
+            <p>Dein persönlicher Dart-Hub</p>
+        </div>
+
+        <div class="kopf-rechts">
+            <div class="dart-symbol" aria-hidden="true">🎯</div>
+        </div>
+    </header>
+
+    <main>
+
+        <section id="startAnsicht" class="begruesung">
+            <h2 id="dartvexoBegruessung">Willkommen bei DartVexo!</h2>
+            <p id="dartvexoFrage">Was möchtest du heute machen?</p>
+
+            <div class="hauptnavigation">
+                <button
+                    type="button"
+                    class="hauptbutton"
+                    id="spieleOeffnen"
+                >
+                    <span class="symbol">🎯</span>
+                    <span class="karten-titel">Spiele</span>
+                    <span class="beschreibung">Dartspiele auswählen</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="hauptbutton"
+                    id="einstellungenOeffnen"
+                >
+                    <span class="symbol">⚙️</span>
+                    <span class="karten-titel">Einstellungen</span>
+                    <span class="beschreibung">App anpassen</span>
+                </button>
+            </div>
+        </section>
+
+        <section id="spieleAnsicht" class="spielbereich" hidden>
+            <div class="seiten-kopf">
+                <button
+                    type="button"
+                    class="zurueck-button"
+                    id="spieleZurStartseite"
+                >
+                    ← Startseite
+                </button>
+
+                <h2>Spiele auswählen</h2>
+                <p>Wische nach unten, um weitere Spiele zu sehen.</p>
+            </div>
+
+            <div class="spiel-grid spiel-liste">
+
+                <button
+                    class="spielkarte"
+                    data-mode="x01"
+                    type="button"
+                >
+                    <span class="symbol">🎯</span>
+                    <span class="karten-titel">501 / X01</span>
+                    <span class="beschreibung">Punkte zählen und Restscore</span>
+                    <span class="level-hinweis">Patreon-Level 1</span>
+                </button>
+
+                <button
+                    class="spielkarte"
+                    data-mode="tictactoe"
+                    type="button"
+                >
+                    <span class="symbol">▦</span>
+                    <span class="karten-titel">Dart Tic-Tac-Toe</span>
+                    <span class="beschreibung">Varianten, Training und 2 Spieler</span>
+                    <span class="level-hinweis">Patreon-Level 2</span>
+                </button>
+
+                <button
+                    class="spielkarte"
+                    data-mode="checkout"
+                    type="button"
+                >
+                    <span class="symbol">➜</span>
+                    <span class="karten-titel">Checkout-Training</span>
+                    <span class="beschreibung">Auscheckwege üben</span>
+                    <span class="level-hinweis">Patreon-Level 3</span>
+                </button>
+
+                <button
+                    class="spielkarte"
+                    data-mode="stats"
+                    type="button"
+                >
+
+            </div>
+        </section>
+
+        <section id="einstellungenAnsicht" class="info-karte" hidden>
+
+            <button
+                type="button"
+                class="zurueck-button"
+                id="einstellungenZurStartseite"
+            >
+                ← Startseite
+            </button>
+
+            <h2>Einstellungen</h2>
+
+            <label for="dartvexoTheme">Darstellung</label>
+            <select id="dartvexoTheme">
+                <option value="dark">Dunkel (Standard)</option>
+                <option value="light">Hell</option>
+            </select>
+
+            <div class="patreon-einstellungen">
+                <h3>🎯 Patreon-Mitgliedschaft</h3>
+
+                <p id="patreonStatus">
+                    Noch kein Patreon-Konto verbunden.
+                </p>
+
+                <a
+                    id="patreonVerbinden"
+                    class="menue-punkt menue-link"
+                    href="https://dartvexo.niclasbehrens6.workers.dev/auth/patreon/login"
+                >
+                    Mit Patreon verbinden
+                </a>
+
+                <button
+                    type="button"
+                    id="patreonAbmelden"
+                    hidden
+                >
+                    Patreon-Konto trennen
+                </button>
+            </div>
+
+            <div class="club-einstellungen">
+                <h3>🔑 Zugangscode</h3>
+
+                <p>
+                    Aktiviere hier deinen Vereins- oder Admin-Zugang.
+                </p>
+
+                <div id="clubAktivierung">
+                    <label for="clubCode">Zugangscode</label>
+
+                    <input
+                        type="password"
+                        id="clubCode"
+                        autocomplete="off"
+                        placeholder="Zugangscode eingeben"
+                    >
+
+                    <label for="clubDeviceName">
+                        Gerätename (optional)
+                    </label>
+
+                    <input
+                        type="text"
+                        id="clubDeviceName"
+                        placeholder="z. B. Vereins-Tablet"
+                    >
+
+                    <button
+                        type="button"
+                        id="clubAktivieren"
+                    >
+                        Zugang aktivieren
+                    </button>
+                </div>
+
+                <p id="clubStatus" aria-live="polite">
+                    Noch kein Zugang aktiviert.
+                </p>
+
+                <button
+                    type="button"
+                    id="clubAbmelden"
+                    hidden
+                >
+                    Zugang deaktivieren
+                </button>
+            </div>
+
+        </section>
+
+        <section
+            id="tictactoeBereich"
+            class="info-karte spielbereich-neu"
+            hidden
+        >
+            <h2>Dart Tic-Tac-Toe</h2>
+            <p>Wähle einen Modus und starte deine Runde.</p>
+
+            <label for="spielmodus">Spielmodus</label>
+            <select id="spielmodus">
+                <option value="two">Zwei Spieler</option>
+                <option value="training">Training allein</option>
+                <option value="bot">Gegen Bot</option>
+            </select>
+
+            <label for="variantenwahl">Dart-Variante</label>
+            <select id="variantenwahl">
+                <option value="mixed">Gemischte Aufgaben</option>
+                <option value="sequence">Zahlenfolgen</option>
+                <option value="color">Farben treffen</option>
+                <option value="63">63+ Punkte mit maximal 3 Darts</option>
+                <option value="double">Doppel D17–D20</option>
+            </select>
+
+            <div class="spiel-kopf">
+                <strong id="spielerAnzeige">Am Zug: Spieler X</strong>
+                <button id="neustart" type="button">Neue Runde</button>
+            </div>
+
+            <div id="ticTacToeFeld" class="tic-tac-toe-feld"></div>
+
+            <p id="spielMeldung" aria-live="polite">
+                Wähle ein Feld, um eine Aufgabe zu beginnen.
+            </p>
+
+            <button
+                id="zurueckStart"
+                type="button"
+                class="zurueck-button"
+            >
+                ← Zur Spielauswahl
+            </button>
+        </section>
+
+        <section
+            id="x01Bereich"
+            class="info-karte spielbereich-neu"
+            hidden
+        >
+            <h2>501 / X01</h2>
+            <p>Spiele ein vollständiges Dart-Leg mit automatischer Punkteberechnung.</p>
+
+            <div class="x01-einstellungen">
+                <label for="x01Startscore">Startpunktzahl</label>
+                <select id="x01Startscore">
+                    <option value="501">501 Punkte</option>
+                    <option value="301">301 Punkte</option>
+                    <option value="701">701 Punkte</option>
+                    <option value="custom">Eigene Startpunktzahl</option>
+                </select>
+
+                <div id="x01EigeneStartzahlBereich" hidden>
+                    <label for="x01EigeneStartzahl">Eigene Punktzahl</label>
+                    <input
+                        type="number"
+                        id="x01EigeneStartzahl"
+                        min="2"
+                        max="10000"
+                        step="1"
+                        value="501"
+                    >
+                </div>
+
+                <label for="x01Spielmodus">Spielmodus</label>
+                <select id="x01Spielmodus">
+                    <option value="two">Zwei Spieler</option>
+                    <option value="training">Training allein</option>
+                    <option value="bot">Gegen den Bot</option>
+                </select>
+
+                <label for="x01BotSchwierigkeit">Bot-Schwierigkeit</label>
+                <select id="x01BotSchwierigkeit">
+                    <option value="leicht">Leicht</option>
+                    <option value="mittel" selected>Mittel</option>
+                    <option value="schwer">Schwer</option>
+                </select>
+
+                <label for="x01DoubleOut">Spielende</label>
+                <select id="x01DoubleOut">
+                    <option value="an" selected>Double-Out</option>
+                    <option value="aus">Straight-Out</option>
+                </select>
+            </div>
+
+            <div class="spiel-kopf">
+                <strong id="x01SpielerAnzeige">Am Zug: Spieler 1</strong>
+                <button id="x01Neustart" type="button">Neues Leg</button>
+            </div>
+
+            <div class="x01-punktestand">
+                <div id="x01SpielerX">
+                    <span>Spieler 1</span>
+                    <strong id="x01PunkteX">501</strong>
+                    <small id="x01AufnahmenX">Aufnahmen: 0</small>
+                </div>
+
+                <div id="x01SpielerO">
+                    <span id="x01NameO">Spieler 2</span>
+                    <strong id="x01PunkteO">501</strong>
+                    <small id="x01AufnahmenO">Aufnahmen: 0</small>
+                </div>
+            </div>
+
+            <p id="x01Aufnahme">Dart 1 von 3</p>
+            <p id="x01Darts">Noch keine Darts geworfen.</p>
+
+            <h3>Treffer eingeben</h3>
+
+            <label for="x01Ring">Trefferart</label>
+            <select id="x01Ring">
+                <option value="S">Single</option>
+                <option value="D">Double</option>
+                <option value="T">Triple</option>
+            </select>
+
+            <label for="x01Zahl">Zahl</label>
+            <select id="x01Zahl">
+                <option value="20">20</option>
+                <option value="19">19</option>
+                <option value="18">18</option>
+                <option value="17">17</option>
+                <option value="16">16</option>
+                <option value="15">15</option>
+                <option value="14">14</option>
+                <option value="13">13</option>
+                <option value="12">12</option>
+                <option value="11">11</option>
+                <option value="10">10</option>
+                <option value="9">9</option>
+                <option value="8">8</option>
+                <option value="7">7</option>
+                <option value="6">6</option>
+                <option value="5">5</option>
+                <option value="4">4</option>
+                <option value="3">3</option>
+                <option value="2">2</option>
+                <option value="1">1</option>
+            </select>
+
+            <div class="x01-treffer-buttons">
+                <button id="x01Bull" type="button">Bull 25</button>
+                <button id="x01Bullseye" type="button">Bullseye 50</button>
+                <button id="x01Miss" type="button">Daneben (0)</button>
+                <button id="x01Eintragen" type="button">Treffer eintragen</button>
+            </div>
+
+            <p id="x01Meldung" aria-live="polite">
+                Gib deinen ersten Dart ein.
+            </p>
+
+            <button
+                id="x01Zurueck"
+                type="button"
+                class="zurueck-button"
+            >
+                ← Zur Spielauswahl
+            </button>
+        </section>
+
+        <section
+            id="checkoutBereich"
+            class="info-karte spielbereich-neu"
+            hidden
+        >
+            <h2>Checkout-Training</h2>
+            <p>Trainiere allein deine Auscheckwege – ohne Bot und ohne zweiten Spieler.</p>
+
+            <label for="checkoutOutModus">Checkout-Regel</label>
+            <select id="checkoutOutModus">
+                <option value="double">Double-Out</option>
+                <option value="single">Single-Out</option>
+            </select>
+
+            <div class="checkout-stand">
+                <p>Dein Restscore</p>
+                <strong id="checkoutRest">40</strong>
+                <p id="checkoutAufgabe">Aufgabe 1</p>
+            </div>
+
+            <label for="checkoutRing">Trefferart</label>
+            <select id="checkoutRing">
+                <option value="S">Single</option>
+                <option value="D">Double</option>
+                <option value="T">Triple</option>
+            </select>
+
+            <label for="checkoutZahl">Zahl</label>
+            <select id="checkoutZahl">
+                <option value="20">20</option>
+                <option value="19">19</option>
+                <option value="18">18</option>
+                <option value="17">17</option>
+                <option value="16">16</option>
+                <option value="15">15</option>
+                <option value="14">14</option>
+                <option value="13">13</option>
+                <option value="12">12</option>
+                <option value="11">11</option>
+                <option value="10">10</option>
+                <option value="9">9</option>
+                <option value="8">8</option>
+                <option value="7">7</option>
+                <option value="6">6</option>
+                <option value="5">5</option>
+                <option value="4">4</option>
+                <option value="3">3</option>
+                <option value="2">2</option>
+                <option value="1">1</option>
+            </select>
+
+            <div class="checkout-buttons">
+                <button id="checkoutBull" type="button">Bull 25</button>
+                <button id="checkoutBullseye" type="button">Bullseye 50</button>
+                <button id="checkoutMiss" type="button">Daneben (0)</button>
+                <button id="checkoutEintragen" type="button">Treffer eintragen</button>
+            </div>
+
+            <p id="checkoutDarts">Noch keine Darts geworfen.</p>
+            <p id="checkoutMeldung" aria-live="polite">Finde deinen Checkout!</p>
+
+            <button id="checkoutHinweis" type="button">
+                Checkout-Weg anzeigen
+            </button>
+
+            <p id="checkoutWeg" hidden></p>
+
+            <button id="checkoutNeu" type="button">Neue Aufgabe</button>
+
+            <button
+                id="checkoutZurueck"
+                type="button"
+                class="zurueck-button"
+            >
+                ← Zur Spielauswahl
+            </button>
+        </section>
+
+        <section
+            id="statsBereich"
+            class="info-karte spielbereich-neu"
+            hidden
+        >
+            <h2>Deine Statistiken</h2>
+            <p>Hier siehst du deine bisherigen Fortschritte bei DartVexo.</p>
+
+            <div class="stats-grid">
+                <div class="stats-karte">
+                    <span>Gespielte X01-Legs</span>
+                    <strong id="statsX01Legs">0</strong>
+                </div>
+
+                <div class="stats-karte">
+                    <span>X01-Siege</span>
+                    <strong id="statsX01Siege">0</strong>
+                </div>
+
+                <div class="stats-karte">
+                    <span>Checkout-Aufgaben</span>
+                    <strong id="statsCheckoutAufgaben">0</strong>
+                </div>
+
+                <div class="stats-karte">
+                    <span>Erfolgreiche Checkouts</span>
+                    <strong id="statsCheckoutErfolge">0</strong>
+                </div>
+
+                <div class="stats-karte">
+                    <span>Höchste Aufnahme</span>
+                    <strong id="statsHoechsteAufnahme">0</strong>
+                </div>
+
+                <div class="stats-karte">
+                    <span>Checkout-Quote</span>
+                    <strong id="statsCheckoutQuote">0 %</strong>
+                </div>
+            </div>
+
+            <button
+                id="statsZurueck"
+                type="button"
+                class="zurueck-button"
+            >
+                ← Zur Spielauswahl
+            </button>
+        </section>
+
+        <section class="info-karte">
+            <h2 id="infoTitel">Deine Dart-Zentrale</h2>
+
+            <p id="infoText">
+                Wähle einen Spielmodus aus, um mehr darüber zu erfahren.
+
+                <br>
+
+                Wenn du Wünsche oder Fragen hast, kontaktiere mich per E-Mail:
+                <a href="mailto:dartvexo@gmail.com">dartvexo@gmail.com</a>
+
+                <br>
+
+                Tritt auch meinem Discord-Server bei:
+                <a
+                    href="https://discord.gg/ftp7Gpz9Cg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    DartVexo Discord
+                </a>
+            </p>
+        </section>
+
+        <footer>
+            <a href="datenschutz.html">Datenschutz</a>
+            <span>·</span>
+            <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js")
+                    .then(() => console.log("DartVexo: Offline-Unterstützung aktiviert."))
+                    .catch((error) => {
+                        console.error("Service Worker konnte nicht registriert werden:", error);
+                    });
+            });
+        }
+    </script>
+
+    <script>
+        const dartvexoSaetze = [
+            "Schön, dass du wieder da bist!",
+            "Bereit für die nächste Runde?",
+            "Heute wird ein guter Dart-Tag!",
+            "Deine nächste Bestleistung wartet!",
+            "Lust auf ein paar gute Darts?",
+            "Willkommen zurück an der Oche!",
+            "Ein neuer Tag, neue Treffer!",
+            "Dein Dart-Abenteuer geht weiter!",
+            "Zeit für eine Runde Dart!",
+            "Auf geht's zur nächsten Aufnahme!",
+            "Heute zählt jeder Dart!",
+            "Mach dich bereit und leg los!",
+            "Die Darts warten schon auf dich!",
+            "Dein nächstes Spiel beginnt hier!",
+            "Zeig, was in dir steckt!",
+            "Treffer für Treffer zum Ziel!",
+            "DartVexo ist bereit!",
+            "Ein paar Darts gehen immer!",
+            "Zeit, deine Treffsicherheit zu testen!",
+            "Heute steht Dart auf dem Programm!",
+            "Deine Dart-Zentrale ist geöffnet!",
+            "Willkommen in deiner Dart-Welt!",
+            "Bereit für spannende Spiele?",
+            "Die nächste Runde gehört dir!",
+            "Hol dir den nächsten Volltreffer!",
+            "Lass die Darts fliegen!",
+            "Dein Training kann beginnen!",
+            "Heute ist dein Dart-Moment!",
+            "Auf zur nächsten Herausforderung!",
+            "Drei Darts, viele Möglichkeiten!",
+            "Dein Spiel, deine Regeln!",
+            "Es ist Zeit für DartVexo!",
+            "Schön, dich hier zu sehen!",
+            "Bereit für eine neue Herausforderung?",
+            "Mach heute ein paar Punkte!",
+            "Deine Darts warten auf ihren Einsatz!",
+            "Willkommen in deinem Spielbereich!",
+            "Ein Klick und das Spiel beginnt!",
+            "Heute kannst du alles treffen!",
+            "Dein nächster Checkout wartet!",
+            "Dart macht den Tag besser!",
+            "Bereit für eine starke Aufnahme?",
+            "Hier beginnt dein Dart-Training!",
+            "Deine persönliche Dart-Arena wartet!",
+            "Zeit für Präzision und Spaß!",
+            "Ein neues Spiel wartet auf dich!",
+            "DartVexo bringt dich ans Ziel!",
+            "Heute wird ordentlich gezählt!",
+            "Willkommen bei deiner Dart-App!",
+            "Deine nächste Runde startet jetzt!",
+            "Auf die Darts, fertig, los!",
+            "Ein bisschen Dart gefällig?",
+            "Dein Weg zum perfekten Wurf!",
+            "Bereit für den nächsten Punkt?",
+            "Hier dreht sich alles um Dart!",
+            "Deine Spielecke ist bereit!",
+            "Heute ist Trefferzeit!",
+            "Lass uns eine Runde spielen!",
+            "Dein Dart-Abend beginnt hier!",
+            "Auf geht's, Dartspieler!",
+            "Die Oche ruft!",
+            "Ein neuer Versuch, ein neuer Treffer!",
+            "DartVexo wartet auf dich!",
+            "Zeit für deine Lieblingsspiele!",
+            "Bereit, die Punkte zu jagen!",
+            "Dein nächster Wurf zählt!",
+            "Willkommen zum Dart-Training!",
+            "Heute wird das Board erobert!",
+            "Mach dich bereit für den Checkout!",
+            "Deine Dart-Runde kann starten!",
+            "Einfach öffnen und losspielen!",
+            "DartVexo – dein Spiel beginnt!",
+            "Schön, dass du DartVexo nutzt!",
+            "Bereit für einen treffsicheren Tag!",
+            "Viel Spaß bei deiner nächsten Runde!",
+            "Lust auf eine 180?"
+        ];
+
+        const dartvexoWoerter = [
+            "Treffer", "Dart", "Oche", "Bullseye", "Checkout",
+            "Präzision", "Training", "Spiel", "Punkte", "Dreifach",
+            "Doppel", "Volltreffer", "Aufnahme", "Bestleistung",
+            "Herausforderung", "Ziel", "Dartboard", "Darts",
+            "Spielspaß", "Treffsicherheit", "Leg", "Match",
+            "Konzentration", "Erfolg", "Wurf", "Score",
+            "Bull", "Finisher", "Dartzeit", "Runde",
+            "Meisterwurf", "DartArena", "Fokus", "Power",
+            "Dartgefühl", "Spielmodus", "Punktestand",
+            "Dartmoment", "Zielgenauigkeit", "Siegerwurf",
+            "Dartfreude", "Dartprofi", "Spielstart",
+            "Dartchallenge", "Darttraining", "Dartmeister",
+            "DartVexo", "DartAction", "DartSpirit", "DartLegende", "180!!"
+        ];
+
+        function dartvexoZufall(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function dartvexoTexteLaden() {
+            const begruessung = document.getElementById("dartvexoBegruessung");
+            const frage = document.getElementById("dartvexoFrage");
+
+            if (!begruessung || !frage) {
+                return;
+            }
+
+            const wortModus = Math.random() < 0.5;
+
+            if (wortModus) {
+                begruessung.textContent =
+                    "Willkommen bei DartVexo – " +
+                    dartvexoZufall(dartvexoWoerter) + "!";
+
+                frage.textContent =
+                    dartvexoZufall(dartvexoWoerter) + " gefällig?";
+            } else {
+                const ersterSatz = dartvexoZufall(dartvexoSaetze);
+                let zweiterSatz = dartvexoZufall(dartvexoSaetze);
+
+                while (zweiterSatz === ersterSatz) {
+                    zweiterSatz = dartvexoZufall(dartvexoSaetze);
+                }
+
+                begruessung.textContent = ersterSatz;
+                frage.textContent = zweiterSatz;
+            }
+        }
+
+        dartvexoTexteLaden();
+    </script>
+<script src="./script.js"></script>
+</body>
+</html>
