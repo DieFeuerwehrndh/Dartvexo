@@ -124,41 +124,68 @@ async function openGame(modus) {
 
     if (!daten) return;
 
-    // Patreon-Sitzung aus dem lokalen Speicher holen
-    const sessionToken = localStorage.getItem("dartvexo_patreon_session");
+    // Patreon- oder Vereins-/Admin-Sitzung aus dem lokalen Speicher holen.
+    // Beide Zugangsarten werden serverseitig über denselben Status-Endpunkt geprüft.
+    const zugangsSitzungen = [
+        {
+            key: "dartvexo_patreon_session",
+            name: "Patreon"
+        },
+        {
+            key: "dartvexo_club_session",
+            name: "Vereins-/Admin-Code"
+        }
+    ];
 
-    if (!sessionToken) {
-        alert("🔒 Bitte verbinde zuerst deinen Patreon-Account in den Einstellungen.");
+    const vorhandeneSitzungen = zugangsSitzungen
+        .map(sitzung => ({
+            ...sitzung,
+            token: localStorage.getItem(sitzung.key)
+        }))
+        .filter(sitzung => sitzung.token);
+
+    if (vorhandeneSitzungen.length === 0) {
+        alert("🔒 Bitte verbinde deinen Patreon-Account oder aktiviere zuerst deinen Vereins-/Admin-Code in den Einstellungen.");
         return;
     }
 
-    // Patreon-Zugang beim Server überprüfen
+    // Mindestens eine gültige Sitzung muss vom Worker bestätigt werden.
+    let zugangErlaubt = false;
+
     try {
-        const antwort = await fetch(
-            "https://dartvexo.niclasbehrens6.workers.dev/api/auth/status",
-            {
-                headers: {
-                    "Authorization": "Bearer " + sessionToken
+        for (const sitzung of vorhandeneSitzungen) {
+            const antwort = await fetch(
+                ACCESS_API + "/api/auth/status",
+                {
+                    headers: {
+                        "Authorization": "Bearer " + sitzung.token
+                    }
                 }
+            );
+
+            const pruefung = await antwort.json();
+
+            if (
+                antwort.ok &&
+                pruefung.authenticated &&
+                pruefung.hasAccess
+            ) {
+                zugangErlaubt = true;
+                break;
             }
-        );
 
-        const pruefung = await antwort.json();
+            // Nur die ungültige Sitzung entfernen; andere Zugänge bleiben erhalten.
+            localStorage.removeItem(sitzung.key);
+        }
 
-        if (
-            !antwort.ok ||
-            !pruefung.authenticated ||
-            !pruefung.hasAccess
-        ) {
-            localStorage.removeItem("dartvexo_patreon_session");
-
-            alert("🔒 Dein Patreon-Zugang ist nicht gültig. Bitte verbinde deinen Account erneut.");
+        if (!zugangErlaubt) {
+            alert("🔒 Dein Patreon- oder Vereins-/Admin-Zugang ist nicht gültig. Bitte verbinde deinen Account erneut oder aktiviere den Code in den Einstellungen.");
             return;
         }
 
     } catch (fehler) {
-        console.error("Patreon-Prüfung fehlgeschlagen:", fehler);
-        alert("⚠️ Patreon konnte gerade nicht geprüft werden. Bitte versuche es erneut.");
+        console.error("Zugangsprüfung fehlgeschlagen:", fehler);
+        alert("⚠️ Dein Zugang konnte gerade nicht beim Server geprüft werden. Bitte versuche es erneut.");
         return;
     }
 
