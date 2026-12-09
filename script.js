@@ -11,7 +11,7 @@ const infoKarte = document.querySelector(
     "main > .info-karte:not(.spielbereich-neu)"
 );
 const checkoutBereich = document.getElementById("checkoutBereich");
-const statsBereich = document.getElementById("statsBereich");
+const cricketBereich = document.getElementById("cricketBereich");
 
 // Verfügbare Spielmodi
 const spielModi = {
@@ -27,9 +27,9 @@ const spielModi = {
         titel: "Checkout-Training",
         text: "Übe deine Auscheckwege und verbessere deine Trefferquote."
     },
-    stats: {
-        titel: "Deine Statistiken",
-        text: "Sieh dir deine bisherigen Spiele und Ergebnisse an."
+    cricket: {
+        titel: "Dart-Cricket",
+        text: "Schließe die Zahlen 15 bis 20 und Bull – allein gegen den Bot oder zu zweit."
     }
 };
 
@@ -38,7 +38,7 @@ function alleSpielbereicheSchliessen() {
     if (tictactoeBereich) tictactoeBereich.hidden = true;
     if (x01Bereich) x01Bereich.hidden = true;
     if (checkoutBereich) checkoutBereich.hidden = true;
-    if (statsBereich) statsBereich.hidden = true;
+    if (cricketBereich) cricketBereich.hidden = true;
 }
 
 // Zurück zur Startseite
@@ -173,7 +173,7 @@ async function openGame(modus) {
         tictactoe: tictactoeBereich,
         x01: x01Bereich,
         checkout: checkoutBereich,
-        stats: statsBereich
+        cricket: cricketBereich
     }[modus];
 
     if (ziel) {
@@ -209,7 +209,7 @@ spielkarten.forEach(function (karte) {
     "zurueckStart",
     "x01Zurueck",
     "checkoutZurueck",
-    "statsZurueck"
+    "cricketZurueck"
 ].forEach(function (id) {
     const taste = document.getElementById(id);
 
@@ -1332,3 +1332,295 @@ if (clubAbmelden) {
 
 // Beim Öffnen der App automatisch prüfen
 clubSitzungPruefen();
+
+
+/* ==========================================
+   DARTVEXO – DART-CRICKET
+   ========================================== */
+const cricketSpielmodus = document.getElementById("cricketSpielmodus");
+const cricketBotSchwierigkeit = document.getElementById("cricketBotSchwierigkeit");
+const cricketBotEinstellungen = document.getElementById("cricketBotEinstellungen");
+const cricketSpielerAnzeige = document.getElementById("cricketSpielerAnzeige");
+const cricketTabelle = document.getElementById("cricketTabelle");
+const cricketPunkteX = document.getElementById("cricketPunkteX");
+const cricketPunkteO = document.getElementById("cricketPunkteO");
+const cricketNameX = document.getElementById("cricketNameX");
+const cricketNameO = document.getElementById("cricketNameO");
+const cricketDarts = document.getElementById("cricketDarts");
+const cricketMeldung = document.getElementById("cricketMeldung");
+const cricketZiel = document.getElementById("cricketZiel");
+const cricketRing = document.getElementById("cricketRing");
+
+const cricketZiele = ["20", "19", "18", "17", "16", "15", "B"];
+let cricketTreffer = { X: {}, O: {} };
+let cricketPunkte = { X: 0, O: 0 };
+let cricketSpieler = "X";
+let cricketDartsInAufnahme = [];
+let cricketBeendet = false;
+let cricketBotDenkt = false;
+let cricketBotTimer = null;
+
+function cricketSpielerName(spieler) {
+    if (spieler === "X") return "Spieler 1";
+    return cricketSpielmodus.value === "bot" ? "Bot" : "Spieler 2";
+}
+
+function cricketTrefferAnzahl(spieler, ziel) {
+    return cricketTreffer[spieler][ziel] || 0;
+}
+
+function cricketZielGeschlossen(spieler, ziel) {
+    return cricketTrefferAnzahl(spieler, ziel) >= 3;
+}
+
+function cricketAlleGeschlossen(spieler) {
+    return cricketZiele.every(ziel => cricketZielGeschlossen(spieler, ziel));
+}
+
+function cricketMarkenText(anzahl) {
+    if (anzahl <= 0) return "○";
+    if (anzahl === 1) return "/";
+    if (anzahl === 2) return "×";
+    return "●";
+}
+
+function cricketAnzeigeAktualisieren() {
+    cricketNameX.textContent = "Spieler 1";
+    cricketNameO.textContent = cricketSpielmodus.value === "bot" ? "Bot" : "Spieler 2";
+    cricketPunkteX.textContent = cricketPunkte.X;
+    cricketPunkteO.textContent = cricketPunkte.O;
+    cricketBotEinstellungen.hidden = cricketSpielmodus.value !== "bot";
+
+    cricketTabelle.innerHTML = "";
+    cricketZiele.forEach(ziel => {
+        const zeile = document.createElement("tr");
+        const name = document.createElement("th");
+        const x = document.createElement("td");
+        const o = document.createElement("td");
+
+        name.textContent = ziel === "B" ? "Bull" : ziel;
+        x.textContent = cricketMarkenText(cricketTrefferAnzahl("X", ziel));
+        o.textContent = cricketMarkenText(cricketTrefferAnzahl("O", ziel));
+
+        if (cricketZielGeschlossen("X", ziel)) x.classList.add("cricket-geschlossen");
+        if (cricketZielGeschlossen("O", ziel)) o.classList.add("cricket-geschlossen");
+
+        zeile.append(name, x, o);
+        cricketTabelle.appendChild(zeile);
+    });
+
+    if (cricketBeendet) {
+        cricketSpielerAnzeige.textContent = "Spiel beendet";
+    } else if (cricketBotDenkt) {
+        cricketSpielerAnzeige.textContent = "Bot wirft ...";
+    } else {
+        cricketSpielerAnzeige.textContent = `Am Zug: ${cricketSpielerName(cricketSpieler)}`;
+    }
+
+    cricketDarts.textContent = cricketDartsInAufnahme.length
+        ? `Diese Aufnahme: ${cricketDartsInAufnahme.join(" · ")}`
+        : "Noch keine Darts in dieser Aufnahme.";
+}
+
+function cricketSpielNeustarten() {
+    if (cricketBotTimer !== null) {
+        clearTimeout(cricketBotTimer);
+        cricketBotTimer = null;
+    }
+
+    cricketTreffer = { X: {}, O: {} };
+    cricketPunkte = { X: 0, O: 0 };
+    cricketSpieler = "X";
+    cricketDartsInAufnahme = [];
+    cricketBeendet = false;
+    cricketBotDenkt = false;
+
+    cricketMeldung.textContent = "Spieler 1 beginnt. Viel Erfolg!";
+    cricketAnzeigeAktualisieren();
+}
+
+function cricketTrefferVerarbeiten(ziel, marken, beschreibung) {
+    if (cricketBeendet || cricketBotDenkt || marken <= 0) return;
+    if (cricketSpielmodus.value === "bot" && cricketSpieler === "O") return;
+    if (cricketDartsInAufnahme.length >= 3) return;
+
+    const bisher = cricketTrefferAnzahl(cricketSpieler, ziel);
+    const neu = bisher + marken;
+    const vorherGeschlossen = bisher >= 3;
+    const zielWert = ziel === "B" ? 25 : Number(ziel);
+    const neueMarken = Math.min(marken, Math.max(0, 3 - bisher));
+    const ueberschuss = Math.max(0, neu - 3);
+
+    cricketTreffer[cricketSpieler][ziel] = Math.min(3, neu);
+
+    if (vorherGeschlossen && !cricketZielGeschlossen(cricketSpieler === "X" ? "O" : "X", ziel)) {
+        cricketPunkte[cricketSpieler] += ueberschuss * zielWert;
+    } else if (!vorherGeschlossen && ueberschuss > 0 &&
+        !cricketZielGeschlossen(cricketSpieler === "X" ? "O" : "X", ziel)) {
+        cricketPunkte[cricketSpieler] += ueberschuss * zielWert;
+    }
+
+    cricketDartsInAufnahme.push(beschreibung);
+    cricketMeldung.textContent = `${cricketSpielerName(cricketSpieler)}: ${beschreibung}`;
+
+    if (
+        cricketAlleGeschlossen(cricketSpieler) &&
+        cricketPunkte[cricketSpieler] >= cricketPunkte[cricketSpieler === "X" ? "O" : "X"]
+    ) {
+        cricketBeendet = true;
+        cricketMeldung.textContent =
+            `${cricketSpielerName(cricketSpieler)} gewinnt Dart-Cricket!`;
+        cricketAnzeigeAktualisieren();
+        return;
+    }
+
+    if (cricketDartsInAufnahme.length >= 3) {
+        cricketAufnahmeBeenden();
+    } else {
+        cricketAnzeigeAktualisieren();
+    }
+}
+
+function cricketAufnahmeBeenden() {
+    cricketDartsInAufnahme = [];
+    if (cricketSpielmodus.value === "two" || cricketSpielmodus.value === "bot") {
+        cricketSpieler = cricketSpieler === "X" ? "O" : "X";
+    }
+
+    cricketAnzeigeAktualisieren();
+
+    if (!cricketBeendet && cricketSpielmodus.value === "bot" && cricketSpieler === "O") {
+        cricketBotAufnahme();
+    } else if (!cricketBeendet) {
+        cricketMeldung.textContent = `${cricketSpielerName(cricketSpieler)} ist an der Reihe.`;
+    }
+}
+
+function cricketBotTrefferErmitteln() {
+    const schwierigkeitsgrad = cricketBotSchwierigkeit.value;
+    const trefferChance = schwierigkeitsgrad === "leicht" ? 0.42 :
+        schwierigkeitsgrad === "schwer" ? 0.82 : 0.62;
+
+    const offeneEigeneZiele = cricketZiele.filter(ziel => !cricketZielGeschlossen("O", ziel));
+    const offeneGegnerZiele = cricketZiele.filter(ziel => !cricketZielGeschlossen("X", ziel));
+
+    let ziel;
+    if (offeneEigeneZiele.length > 0) {
+        ziel = offeneEigeneZiele[0];
+    } else if (offeneGegnerZiele.length > 0) {
+        ziel = offeneGegnerZiele[0];
+    } else {
+        ziel = cricketZiele[Math.floor(Math.random() * cricketZiele.length)];
+    }
+
+    if (Math.random() > trefferChance) {
+        return { ziel, marken: 0, text: "Daneben" };
+    }
+
+    let marken = 1;
+    if (schwierigkeitsgrad === "schwer" && Math.random() < 0.5) marken = 2;
+    else if (schwierigkeitsgrad === "mittel" && Math.random() < 0.25) marken = 2;
+    else if (schwierigkeitsgrad === "leicht" && Math.random() < 0.12) marken = 2;
+
+    if (ziel === "B") {
+        return { ziel, marken: marken, text: marken >= 2 ? "Bullseye" : "Bull" };
+    }
+
+    return { ziel, marken, text: `${marken === 1 ? "S" : "D"}${ziel}` };
+}
+
+function cricketBotAufnahme() {
+    if (cricketBeendet || cricketSpielmodus.value !== "bot" || cricketSpieler !== "O") return;
+
+    cricketBotDenkt = true;
+    cricketAnzeigeAktualisieren();
+    cricketMeldung.textContent = "Der Bot überlegt sich seine Würfe ...";
+
+    let wurfNummer = 0;
+    function botWirftWeiter() {
+        if (cricketBeendet || cricketSpielmodus.value !== "bot" || cricketSpieler !== "O") {
+            cricketBotDenkt = false;
+            return;
+        }
+
+        const wurf = cricketBotTrefferErmitteln();
+        if (wurf.marken > 0) {
+            const bisher = cricketTrefferAnzahl("O", wurf.ziel);
+            const neu = bisher + wurf.marken;
+            const ueberschuss = Math.max(0, neu - 3);
+            const gegnerHatGeschlossen = cricketZielGeschlossen("X", wurf.ziel);
+            cricketTreffer.O[wurf.ziel] = Math.min(3, neu);
+
+            if (ueberschuss > 0 && !gegnerHatGeschlossen) {
+                cricketPunkte.O += ueberschuss * (wurf.ziel === "B" ? 25 : Number(wurf.ziel));
+            }
+
+            cricketDartsInAufnahme.push(wurf.text);
+            cricketMeldung.textContent = `Der Bot trifft ${wurf.text}.`;
+        } else {
+            cricketDartsInAufnahme.push("Daneben");
+            cricketMeldung.textContent = "Der Bot verfehlt das Ziel.";
+        }
+
+        wurfNummer++;
+        if (
+            cricketAlleGeschlossen("O") &&
+            cricketPunkte.O >= cricketPunkte.X
+        ) {
+            cricketBeendet = true;
+            cricketBotDenkt = false;
+            cricketDartsInAufnahme = [];
+            cricketMeldung.textContent = "Der Bot gewinnt Dart-Cricket!";
+            cricketAnzeigeAktualisieren();
+            return;
+        }
+
+        if (wurfNummer >= 3) {
+            cricketBotDenkt = false;
+            cricketAufnahmeBeenden();
+            return;
+        }
+
+        cricketAnzeigeAktualisieren();
+        cricketBotTimer = setTimeout(botWirftWeiter, 650);
+    }
+
+    cricketBotTimer = setTimeout(botWirftWeiter, 650);
+}
+
+document.getElementById("cricketEintragen").addEventListener("click", function () {
+    const ziel = cricketZiel.value;
+    const marken = Number(cricketRing.value);
+    const text = ziel === "B"
+        ? `${marken === 1 ? "Bull" : marken === 2 ? "Bullseye" : "Bullseye"}`
+        : `${marken === 1 ? "S" : marken === 2 ? "D" : "T"}${ziel}`;
+    cricketTrefferVerarbeiten(ziel, marken, text);
+});
+
+document.getElementById("cricketBull").addEventListener("click", function () {
+    cricketTrefferVerarbeiten("B", 1, "Bull 25");
+});
+
+document.getElementById("cricketBullseye").addEventListener("click", function () {
+    cricketTrefferVerarbeiten("B", 2, "Bullseye 50");
+});
+
+document.getElementById("cricketMiss").addEventListener("click", function () {
+    if (cricketBeendet || cricketBotDenkt || cricketDartsInAufnahme.length >= 3) return;
+    if (cricketSpielmodus.value === "bot" && cricketSpieler === "O") return;
+
+    cricketDartsInAufnahme.push("Daneben");
+    cricketMeldung.textContent = `${cricketSpielerName(cricketSpieler)} verfehlt das Ziel.`;
+
+    if (cricketDartsInAufnahme.length >= 3) {
+        cricketAufnahmeBeenden();
+    } else {
+        cricketAnzeigeAktualisieren();
+    }
+});
+
+document.getElementById("cricketNeustart").addEventListener("click", cricketSpielNeustarten);
+cricketSpielmodus.addEventListener("change", cricketSpielNeustarten);
+cricketBotSchwierigkeit.addEventListener("change", cricketSpielNeustarten);
+
+cricketSpielNeustarten();
