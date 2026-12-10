@@ -1215,6 +1215,147 @@ checkoutNeueAufgabe();
    ========================================== */
 const CLUB_SESSION_KEY = "dartvexo_club_session";
 const ACCESS_API = "https://dartvexo.niclasbehrens6.workers.dev";
+
+
+/* ==========================================
+   DARTVEXO – PATREON-VERBINDUNG
+   ========================================== */
+const PATREON_SESSION_KEY = "dartvexo_patreon_session";
+const patreonStatus = document.getElementById("patreonStatus");
+const patreonVerbinden = document.getElementById("patreonVerbinden");
+const patreonAbmelden = document.getElementById("patreonAbmelden");
+
+function patreonAnzeigeAktualisieren(status, verbunden = false) {
+    if (patreonStatus) {
+        patreonStatus.textContent = status;
+    }
+
+    if (patreonVerbinden) {
+        patreonVerbinden.hidden = verbunden;
+    }
+
+    if (patreonAbmelden) {
+        patreonAbmelden.hidden = !verbunden;
+    }
+}
+
+async function patreonSitzungPruefen() {
+    const token = localStorage.getItem(PATREON_SESSION_KEY);
+
+    if (!token) {
+        patreonAnzeigeAktualisieren("Noch kein Patreon-Konto verbunden.", false);
+        return;
+    }
+
+    try {
+        const antwort = await fetch(ACCESS_API + "/api/auth/status", {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const daten = await antwort.json();
+
+        if (!antwort.ok || !daten.authenticated) {
+            localStorage.removeItem(PATREON_SESSION_KEY);
+            patreonAnzeigeAktualisieren("Patreon-Verbindung abgelaufen. Bitte erneut verbinden.", false);
+            return;
+        }
+
+        if (daten.hasAccess) {
+            patreonAnzeigeAktualisieren("Patreon-Konto verbunden – Zugang ist aktiv.", true);
+        } else {
+            patreonAnzeigeAktualisieren("Patreon-Konto verbunden, aber aktuell ist kein aktiver Zugang vorhanden.", true);
+        }
+    } catch (fehler) {
+        console.error("Patreon-Status konnte nicht geprüft werden:", fehler);
+        patreonAnzeigeAktualisieren("Verbindung zum Patreon-Server fehlgeschlagen.", true);
+    }
+}
+
+async function patreonRueckkehrVerarbeiten() {
+    const url = new URL(window.location.href);
+    const uebergabeCode = url.searchParams.get("patreon_code");
+    const patreonFehler = url.searchParams.get("patreon_error");
+
+    if (!uebergabeCode && !patreonFehler) {
+        await patreonSitzungPruefen();
+        return;
+    }
+
+    // Rückgabeparameter aus der Adresszeile entfernen.
+    url.searchParams.delete("patreon_code");
+    url.searchParams.delete("patreon_error");
+    window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+
+    if (patreonFehler) {
+        const fehlermeldungen = {
+            invalid_state: "Die Patreon-Anmeldung ist abgelaufen oder ungültig. Bitte erneut versuchen.",
+            missing_parameters: "Die Rückmeldung von Patreon war unvollständig. Bitte erneut verbinden.",
+            login_failed: "Die Patreon-Anmeldung ist fehlgeschlagen. Bitte erneut versuchen."
+        };
+
+        patreonAnzeigeAktualisieren(
+            fehlermeldungen[patreonFehler] || "Die Patreon-Anmeldung konnte nicht abgeschlossen werden.",
+            false
+        );
+        return;
+    }
+
+    patreonAnzeigeAktualisieren("Patreon-Anmeldung wird abgeschlossen ...", false);
+
+    try {
+        const antwort = await fetch(ACCESS_API + "/api/auth/redeem", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ code: uebergabeCode })
+        });
+
+        const daten = await antwort.json();
+
+        if (!antwort.ok || !daten.success || !daten.sessionToken) {
+            throw new Error(daten.error || "Übergabecode konnte nicht eingelöst werden.");
+        }
+
+        localStorage.setItem(PATREON_SESSION_KEY, daten.sessionToken);
+        await patreonSitzungPruefen();
+    } catch (fehler) {
+        console.error("Patreon-Anmeldung konnte nicht abgeschlossen werden:", fehler);
+        localStorage.removeItem(PATREON_SESSION_KEY);
+        patreonAnzeigeAktualisieren(
+            "Patreon-Verbindung fehlgeschlagen. Bitte verbinde dein Konto erneut.",
+            false
+        );
+    }
+}
+
+if (patreonAbmelden) {
+    patreonAbmelden.addEventListener("click", async function () {
+        const token = localStorage.getItem(PATREON_SESSION_KEY);
+
+        try {
+            if (token) {
+                await fetch(ACCESS_API + "/api/auth/logout", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+            }
+        } catch (fehler) {
+            console.warn("Patreon-Abmeldung beim Server fehlgeschlagen.");
+        }
+
+        localStorage.removeItem(PATREON_SESSION_KEY);
+        patreonAnzeigeAktualisieren("Patreon-Konto getrennt.", false);
+    });
+}
+
+// Nach dem Rücksprung von Patreon den Übergabecode einlösen,
+// ansonsten eine bereits gespeicherte Sitzung prüfen.
+patreonRueckkehrVerarbeiten();
 const clubCode = document.getElementById("clubCode");
 const clubDeviceName = document.getElementById("clubDeviceName");
 const clubAktivieren = document.getElementById("clubAktivieren");
