@@ -1792,3 +1792,33 @@ cricketSpielmodus.addEventListener("change", cricketSpielNeustarten);
 cricketBotSchwierigkeit.addEventListener("change", cricketSpielNeustarten);
 
 cricketSpielNeustarten();
+
+// =====================================
+// DartVexo – Hell-/Dunkelmodus
+// =====================================
+
+const dartvexoTheme = document.getElementById("dartvexoTheme");
+
+function dartvexoThemeAktualisieren(theme) {
+    const ausgewaehltesTheme = theme === "light" ? "light" : "dark";
+
+    document.body.dataset.theme = ausgewaehltesTheme;
+
+    localStorage.setItem("dartvexo_theme", ausgewaehltesTheme);
+
+    if (dartvexoTheme) {
+        dartvexoTheme.value = ausgewaehltesTheme;
+    }
+}
+
+// Gespeichertes Design beim Laden wiederherstellen
+const gespeichertesTheme = localStorage.getItem("dartvexo_theme") || "dark";
+
+dartvexoThemeAktualisieren(gespeichertesTheme);
+
+// Design bei Auswahl wechseln
+if (dartvexoTheme) {
+    dartvexoTheme.addEventListener("change", function () {
+        dartvexoThemeAktualisieren(this.value);
+    });
+}
