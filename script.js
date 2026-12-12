@@ -12,6 +12,8 @@ const infoKarte = document.querySelector(
 );
 const checkoutBereich = document.getElementById("checkoutBereich");
 const cricketBereich = document.getElementById("cricketBereich");
+const aroundclockBereich = document.getElementById("aroundclockBereich");
+const trainingAnsicht = document.getElementById("trainingAnsicht");
 
 // Verfügbare Spielmodi
 const spielModi = {
@@ -30,6 +32,10 @@ const spielModi = {
     cricket: {
         titel: "Dart-Cricket",
         text: "Schließe die Zahlen 15 bis 20 und Bull – allein gegen den Bot oder zu zweit."
+    },
+    aroundclock: {
+        titel: "Around the Clock",
+        text: "Trainiere die Zahlen 1 bis 20 und anschließend Bull."
     }
 };
 
@@ -39,6 +45,7 @@ function alleSpielbereicheSchliessen() {
     if (x01Bereich) x01Bereich.hidden = true;
     if (checkoutBereich) checkoutBereich.hidden = true;
     if (cricketBereich) cricketBereich.hidden = true;
+    if (aroundclockBereich) aroundclockBereich.hidden = true;
 }
 
 // Zurück zur Startseite
@@ -46,6 +53,7 @@ function showStartseite() {
     alleSpielbereicheSchliessen();
 
     if (begruessung) begruessung.hidden = false;
+    if (trainingAnsicht) trainingAnsicht.hidden = true;
     if (spielbereich) spielbereich.hidden = true;
     if (infoKarte) infoKarte.hidden = true;
 
@@ -64,6 +72,7 @@ function showSpiele() {
     alleSpielbereicheSchliessen();
 
     if (begruessung) begruessung.hidden = true;
+    if (trainingAnsicht) trainingAnsicht.hidden = true;
     if (spielbereich) spielbereich.hidden = false;
     if (infoKarte) infoKarte.hidden = true;
 
@@ -75,6 +84,17 @@ function showSpiele() {
         top: 0,
         behavior: "smooth"
     });
+}
+
+// Trainingsauswahl anzeigen
+function showTraining() {
+    alleSpielbereicheSchliessen();
+    if (begruessung) begruessung.hidden = true;
+    if (spielbereich) spielbereich.hidden = true;
+    if (trainingAnsicht) trainingAnsicht.hidden = false;
+    if (infoKarte) infoKarte.hidden = true;
+    spielkarten.forEach(karte => karte.setAttribute("aria-pressed", "false"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // Einstellungen anzeigen
@@ -99,6 +119,8 @@ function showMenu() {
 // Startseiten-Navigation
 const spieleOeffnenButton = document.getElementById("spieleOeffnen");
 const einstellungenOeffnenButton = document.getElementById("einstellungenOeffnen");
+const trainingOeffnenButton = document.getElementById("trainingOeffnen");
+const trainingZurStartseiteButton = document.getElementById("trainingZurStartseite");
 const spieleZurStartseiteButton = document.getElementById("spieleZurStartseite");
 const einstellungenZurStartseiteButton = document.getElementById("einstellungenZurStartseite");
 
@@ -109,6 +131,8 @@ if (spieleOeffnenButton) {
 if (einstellungenOeffnenButton) {
     einstellungenOeffnenButton.addEventListener("click", showEinstellungen);
 }
+if (trainingOeffnenButton) trainingOeffnenButton.addEventListener("click", showTraining);
+if (trainingZurStartseiteButton) trainingZurStartseiteButton.addEventListener("click", showStartseite);
 
 if (spieleZurStartseiteButton) {
     spieleZurStartseiteButton.addEventListener("click", showStartseite);
@@ -193,6 +217,7 @@ async function openGame(modus) {
     alleSpielbereicheSchliessen();
 
     if (spielbereich) spielbereich.hidden = true;
+    if (trainingAnsicht) trainingAnsicht.hidden = true;
     if (begruessung) begruessung.hidden = true;
     if (infoKarte) infoKarte.hidden = true;
 
@@ -200,7 +225,8 @@ async function openGame(modus) {
         tictactoe: tictactoeBereich,
         x01: x01Bereich,
         checkout: checkoutBereich,
-        cricket: cricketBereich
+        cricket: cricketBereich,
+        aroundclock: aroundclockBereich
     }[modus];
 
     if (ziel) {
@@ -236,13 +262,17 @@ spielkarten.forEach(function (karte) {
     "zurueckStart",
     "x01Zurueck",
     "checkoutZurueck",
-    "cricketZurueck"
+    "cricketZurueck",
+    "aroundclockZurueck"
 ].forEach(function (id) {
     const taste = document.getElementById(id);
 
     if (taste) {
-        taste.textContent = "☰ Menü";
-        taste.addEventListener("click", showMenu);
+        taste.textContent = id === "checkoutZurueck" || id === "aroundclockZurueck" ? "☰ Trainingsmenü" : "☰ Menü";
+        taste.addEventListener("click", function () {
+            if (id === "checkoutZurueck" || id === "aroundclockZurueck") showTraining();
+            else showMenu();
+        });
     }
 });
 
@@ -1211,6 +1241,58 @@ checkoutOutModus.addEventListener("change", checkoutNeueAufgabe);
 checkoutNeueAufgabe();
 
 /* ==========================================
+   AROUND THE CLOCK – TRAINING
+   ========================================== */
+const aroundclockVariante = document.getElementById("aroundclockVariante");
+const aroundclockTrefferAnzahl = document.getElementById("aroundclockTrefferAnzahl");
+const aroundclockZiel = document.getElementById("aroundclockZiel");
+const aroundclockFortschritt = document.getElementById("aroundclockFortschritt");
+const aroundclockMeldung = document.getElementById("aroundclockMeldung");
+let aroundclockAktuellesZiel = 1;
+let aroundclockTreffer = 0;
+
+function aroundclockZielText() {
+    return aroundclockAktuellesZiel <= 20 ? String(aroundclockAktuellesZiel) : "Bull";
+}
+function aroundclockAktualisieren() {
+    const benoetigt = Number(aroundclockTrefferAnzahl.value);
+    aroundclockZiel.textContent = aroundclockZielText();
+    aroundclockFortschritt.textContent = `${aroundclockTreffer} von ${benoetigt} Treffern`;
+}
+function aroundclockReset() {
+    aroundclockAktuellesZiel = 1;
+    aroundclockTreffer = 0;
+    aroundclockMeldung.textContent = "Training zurückgesetzt. Beginne bei 1!";
+    aroundclockAktualisieren();
+}
+document.getElementById("aroundclockGetroffen").addEventListener("click", function () {
+    if (aroundclockAktuellesZiel > 21) return;
+    aroundclockTreffer++;
+    const benoetigt = Number(aroundclockTrefferAnzahl.value);
+    if (aroundclockTreffer >= benoetigt) {
+        aroundclockAktuellesZiel++;
+        aroundclockTreffer = 0;
+        if (aroundclockAktuellesZiel === 22) {
+            aroundclockMeldung.textContent = "🎉 Geschafft! Du hast Around the Clock abgeschlossen!";
+        } else {
+            aroundclockMeldung.textContent = `Ziel getroffen! Weiter zu ${aroundclockZielText()}.`;
+        }
+    } else {
+        aroundclockMeldung.textContent = `Treffer zählt! Noch ${benoetigt - aroundclockTreffer} Treffer auf diesem Ziel.`;
+    }
+    aroundclockAktualisieren();
+});
+document.getElementById("aroundclockMiss").addEventListener("click", function () {
+    if (aroundclockAktuellesZiel > 21) return;
+    aroundclockMeldung.textContent = `Miss! Du bleibst bei ${aroundclockZielText()}.`;
+});
+document.getElementById("aroundclockReset").addEventListener("click", aroundclockReset);
+[aroundclockVariante, aroundclockTrefferAnzahl].forEach(auswahl => {
+    auswahl.addEventListener("change", aroundclockReset);
+});
+aroundclockAktualisieren();
+
+/* ==========================================
    DARTVEXO – VEREINSZUGANG
    ========================================== */
 const CLUB_SESSION_KEY = "dartvexo_club_session";
@@ -1793,32 +1875,19 @@ cricketBotSchwierigkeit.addEventListener("change", cricketSpielNeustarten);
 
 cricketSpielNeustarten();
 
-// =====================================
-// DartVexo – Hell-/Dunkelmodus
-// =====================================
 
+/* =====================================
+   DartVexo – Hell-/Dunkelmodus
+   ===================================== */
 const dartvexoTheme = document.getElementById("dartvexoTheme");
-
 function dartvexoThemeAktualisieren(theme) {
     const ausgewaehltesTheme = theme === "light" ? "light" : "dark";
-
     document.body.dataset.theme = ausgewaehltesTheme;
-
     localStorage.setItem("dartvexo_theme", ausgewaehltesTheme);
-
-    if (dartvexoTheme) {
-        dartvexoTheme.value = ausgewaehltesTheme;
-    }
+    if (dartvexoTheme) dartvexoTheme.value = ausgewaehltesTheme;
 }
-
-// Gespeichertes Design beim Laden wiederherstellen
 const gespeichertesTheme = localStorage.getItem("dartvexo_theme") || "dark";
-
 dartvexoThemeAktualisieren(gespeichertesTheme);
-
-// Design bei Auswahl wechseln
-if (dartvexoTheme) {
-    dartvexoTheme.addEventListener("change", function () {
-        dartvexoThemeAktualisieren(this.value);
-    });
-}
+if (dartvexoTheme) dartvexoTheme.addEventListener("change", function () {
+    dartvexoThemeAktualisieren(this.value);
+});
