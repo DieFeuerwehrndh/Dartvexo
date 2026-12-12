@@ -142,6 +142,16 @@
                 <button
                     type="button"
                     class="hauptbutton"
+                    id="trainingOeffnen"
+                >
+                    <span class="symbol">🏹</span>
+                    <span class="karten-titel">Training</span>
+                    <span class="beschreibung">Dein Darttraining starten</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="hauptbutton"
                     id="einstellungenOeffnen"
                 >
                     <span class="symbol">⚙️</span>
@@ -191,17 +201,6 @@
 
                 <button
                     class="spielkarte"
-                    data-mode="checkout"
-                    type="button"
-                >
-                    <span class="symbol">➜</span>
-                    <span class="karten-titel">Checkout-Training</span>
-                    <span class="beschreibung">Auscheckwege üben</span>
-                    <span class="level-hinweis">Patreon-Level 3</span>
-                </button>
-
-                <button
-                    class="spielkarte"
                     data-mode="cricket"
                     type="button"
                 >
@@ -211,6 +210,28 @@
                     <span class="level-hinweis">Patreon-Level 3</span>
                 </button>
 
+            </div>
+        </section>
+
+        <section id="trainingAnsicht" class="spielbereich" hidden>
+            <div class="seiten-kopf">
+                <button type="button" class="zurueck-button" id="trainingZurStartseite">← Startseite</button>
+                <h2>Training</h2>
+                <p>Wähle eine Trainingsübung aus.</p>
+            </div>
+            <div class="spiel-grid spiel-liste">
+                <button class="spielkarte" data-mode="checkout" type="button">
+                    <span class="symbol">➜</span>
+                    <span class="karten-titel">Checkout-Training</span>
+                    <span class="beschreibung">Auscheckwege üben</span>
+                    <span class="level-hinweis">Patreon-Level 3</span>
+                </button>
+                <button class="spielkarte" data-mode="aroundclock" type="button">
+                    <span class="symbol">🕒</span>
+                    <span class="karten-titel">Around the Clock</span>
+                    <span class="beschreibung">Von 1 bis 20 und Bull trainieren</span>
+                    <span class="level-hinweis">Patreon-Level 3</span>
+                </button>
             </div>
         </section>
 
@@ -551,6 +572,35 @@
             >
                 ← Zur Spielauswahl
             </button>
+        </section>
+
+        <section id="aroundclockBereich" class="info-karte spielbereich-neu" hidden>
+            <h2>🕒 Around the Clock</h2>
+            <p>Triff die Ziele der Reihe nach von 1 bis 20 und anschließend Bull.</p>
+            <label for="aroundclockVariante">Spielvariante</label>
+            <select id="aroundclockVariante">
+                <option value="normal">Normal (Single, Double oder Triple)</option>
+                <option value="double">Only Double</option>
+                <option value="triple">Only Triple</option>
+            </select>
+            <label for="aroundclockTrefferAnzahl">Benötigte Treffer pro Zahl</label>
+            <select id="aroundclockTrefferAnzahl">
+                <option value="1">1 Treffer</option>
+                <option value="2">2 Treffer</option>
+                <option value="3">3 Treffer</option>
+            </select>
+            <div class="checkout-stand">
+                <p>Aktuelles Ziel</p>
+                <strong id="aroundclockZiel">1</strong>
+                <p id="aroundclockFortschritt" aria-live="polite">0 von 1 Treffern</p>
+            </div>
+            <div class="checkout-buttons aroundclock-buttons">
+                <button id="aroundclockGetroffen" type="button">Getroffen</button>
+                <button id="aroundclockMiss" type="button">Miss</button>
+                <button id="aroundclockReset" type="button">Reset</button>
+            </div>
+            <p id="aroundclockMeldung" aria-live="polite">Viel Erfolg beim Training!</p>
+            <button id="aroundclockZurueck" type="button" class="zurueck-button">← Zur Trainingsauswahl</button>
         </section>
 
         <section
