@@ -739,3 +739,86 @@ spielbereich-neu button {
         grid-template-columns: 1fr;
     }
 }
+
+/* =====================================
+   DartVexo – Helles Design
+===================================== */
+
+body[data-theme="light"] {
+    --hintergrund: #f1f3f5;
+    --kopf: #ffffff;
+    --karte: #ffffff;
+    --karte-hover: #e5e9ed;
+    --gelb: #d99500;
+    --text: #202a35;
+    --grau: #596675;
+
+    background: var(--hintergrund);
+    color: var(--text);
+}
+
+/* Kopfbereich */
+body[data-theme="light"] .kopf {
+    border-bottom-color: #d5dce2;
+}
+
+/* Karten */
+body[data-theme="light"] .spielkarte {
+    border-color: #d5dce2;
+}
+
+/* Startseitenkarten */
+body[data-theme="light"] .hauptnavigation .hauptbutton {
+    background-color: #ffffff !important;
+    color: #202a35 !important;
+    border-color: #d5dce2 !important;
+}
+
+body[data-theme="light"] .hauptnavigation .hauptbutton .karten-titel {
+    color: #202a35 !important;
+}
+
+body[data-theme="light"] .hauptnavigation .hauptbutton .beschreibung {
+    color: #596675 !important;
+}
+
+body[data-theme="light"] .hauptnavigation .hauptbutton:hover {
+    background-color: #e5e9ed !important;
+}
+
+/* Einstellungs- und Spielbereiche */
+body[data-theme="light"] .info-karte {
+    border-color: #d5dce2;
+}
+
+/* Eingabefelder */
+body[data-theme="light"] input,
+body[data-theme="light"] select {
+    background-color: #ffffff;
+    color: #202a35;
+    border-color: #c5cdd5;
+}
+
+/* Tic-Tac-Toe */
+body[data-theme="light"] .tic-feld {
+    border-color: #c5cdd5;
+}
+
+/* Cricket */
+body[data-theme="light"] .cricket-tafel-wrap {
+    border-color: #c5cdd5;
+}
+
+body[data-theme="light"] .cricket-tafel th,
+body[data-theme="light"] .cricket-tafel td {
+    border-bottom-color: #c5cdd5;
+}
+
+body[data-theme="light"] .cricket-buttons button {
+    border-color: #c5cdd5;
+}
+
+/* Fußbereich */
+body[data-theme="light"] .dartvexo-footer {
+    color: #596675;
+}
