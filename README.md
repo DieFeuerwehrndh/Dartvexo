@@ -10,8 +10,7 @@ DartForge ist eine browserbasierte Trainingsplattform für Dartspieler. Die Anwe
 - Solo-, lokaler Zwei-Spieler- und Bot-Modus
 - Dart-Tic-Tac-Toe mit individuellen Aufgaben
 - Checkout-Trainer
-- Lokale Statistiken und Spielverlauf
-- Dunkles Neon-Design
+- Cricket
 ## Datenschutz
 
 DartForge benötigt keine Registrierung, kein Benutzerkonto und keinen Cloud-Speicher. Persönliche Daten und Spielstände werden lokal im Browser gespeichert.
