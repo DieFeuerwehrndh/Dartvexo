@@ -26,3 +26,6 @@ DartForge befindet sich in Entwicklung. Einzelne Spielfunktionen und Trainingsmo
 ## Lizenz
 
 Die Lizenz und die Bedingungen für die kommerzielle Nutzung werden vor einer Veröffentlichung festgelegt.
+
+Discord:
+:link: https://discord.gg/zxaa22Kjzv
