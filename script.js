@@ -13,6 +13,7 @@ const infoKarte = document.querySelector(
 const checkoutBereich = document.getElementById("checkoutBereich");
 const cricketBereich = document.getElementById("cricketBereich");
 const aroundclockBereich = document.getElementById("aroundclockBereich");
+const zieltrainerBereich = document.getElementById("zieltrainerBereich");
 const trainingAnsicht = document.getElementById("trainingAnsicht");
 
 // Verfügbare Spielmodi
@@ -36,6 +37,14 @@ const spielModi = {
     aroundclock: {
         titel: "Around the Clock",
         text: "Trainiere die Zahlen 1 bis 20 und anschließend Bull."
+    },
+    doppeltrainer: {
+        titel: "Doppeltrainer",
+        text: "Trainiere zufällige Doppelfelder."
+    },
+    tripletrainer: {
+        titel: "Tripletrainer",
+        text: "Trainiere zufällige Triplefelder."
     }
 };
 
@@ -46,6 +55,7 @@ function alleSpielbereicheSchliessen() {
     if (checkoutBereich) checkoutBereich.hidden = true;
     if (cricketBereich) cricketBereich.hidden = true;
     if (aroundclockBereich) aroundclockBereich.hidden = true;
+    if (zieltrainerBereich) zieltrainerBereich.hidden = true;
 }
 
 // Zurück zur Startseite
@@ -226,11 +236,16 @@ async function openGame(modus) {
         x01: x01Bereich,
         checkout: checkoutBereich,
         cricket: cricketBereich,
-        aroundclock: aroundclockBereich
+        aroundclock: aroundclockBereich,
+        doppeltrainer: zieltrainerBereich,
+        tripletrainer: zieltrainerBereich
     }[modus];
 
     if (ziel) {
         ziel.hidden = false;
+    }
+    if (modus === "doppeltrainer" || modus === "tripletrainer") {
+        zieltrainerStarten(modus);
     }
 
     if (infoTitel) infoTitel.textContent = daten.titel;
@@ -263,14 +278,15 @@ spielkarten.forEach(function (karte) {
     "x01Zurueck",
     "checkoutZurueck",
     "cricketZurueck",
-    "aroundclockZurueck"
+    "aroundclockZurueck",
+    "zieltrainerZurueck"
 ].forEach(function (id) {
     const taste = document.getElementById(id);
 
     if (taste) {
-        taste.textContent = id === "checkoutZurueck" || id === "aroundclockZurueck" ? "☰ Trainingsmenü" : "☰ Menü";
+        taste.textContent = ["checkoutZurueck", "aroundclockZurueck", "zieltrainerZurueck"].includes(id) ? "☰ Trainingsmenü" : "☰ Menü";
         taste.addEventListener("click", function () {
-            if (id === "checkoutZurueck" || id === "aroundclockZurueck") showTraining();
+            if (["checkoutZurueck", "aroundclockZurueck", "zieltrainerZurueck"].includes(id)) showTraining();
             else showMenu();
         });
     }
@@ -1291,6 +1307,64 @@ document.getElementById("aroundclockReset").addEventListener("click", aroundcloc
     auswahl.addEventListener("change", aroundclockReset);
 });
 aroundclockAktualisieren();
+
+/* ==========================================
+   DOPPEL- UND TRIPLETRAINER
+   ========================================== */
+let zieltrainerModus = "doppeltrainer";
+let zieltrainerAktuellesZiel = 20;
+let zieltrainerBenoetigteTreffer = 1;
+let zieltrainerTreffer = 0;
+let zieltrainerLetztesZiel = "";
+
+function zieltrainerNeuesZiel() {
+    const praefix = zieltrainerModus === "doppeltrainer" ? "D" : "T";
+    let zahl;
+    do {
+        zahl = Math.floor(Math.random() * 20) + 1;
+    } while (praefix + zahl === zieltrainerLetztesZiel);
+    zieltrainerAktuellesZiel = zahl;
+    zieltrainerLetztesZiel = praefix + zahl;
+    zieltrainerBenoetigteTreffer = Math.floor(Math.random() * 3) + 1;
+    zieltrainerTreffer = 0;
+    zieltrainerAktualisieren();
+}
+
+function zieltrainerAktualisieren() {
+    const praefix = zieltrainerModus === "doppeltrainer" ? "D" : "T";
+    document.getElementById("zieltrainerZiel").textContent = praefix + zieltrainerAktuellesZiel;
+    document.getElementById("zieltrainerFortschritt").textContent = `${zieltrainerTreffer} von ${zieltrainerBenoetigteTreffer} Treffern`;
+    document.getElementById("zieltrainerTitel").textContent = zieltrainerModus === "doppeltrainer" ? "🎯 Doppeltrainer" : "🎯 Tripletrainer";
+    document.getElementById("zieltrainerBeschreibung").textContent = zieltrainerModus === "doppeltrainer" ? "Triff das angezeigte Doppelfeld." : "Triff das angezeigte Triplefeld.";
+}
+
+function zieltrainerStarten(modus) {
+    zieltrainerModus = modus;
+    zieltrainerLetztesZiel = "";
+    document.getElementById("zieltrainerMeldung").textContent = "Neues Ziel – viel Erfolg!";
+    zieltrainerNeuesZiel();
+}
+
+document.getElementById("zieltrainerGetroffen").addEventListener("click", function () {
+    zieltrainerTreffer++;
+    if (zieltrainerTreffer >= zieltrainerBenoetigteTreffer) {
+        document.getElementById("zieltrainerMeldung").textContent = "✅ Ziel geschafft! Das nächste Feld kommt.";
+        zieltrainerNeuesZiel();
+    } else {
+        document.getElementById("zieltrainerMeldung").textContent = `Treffer zählt! Noch ${zieltrainerBenoetigteTreffer - zieltrainerTreffer} nötig.`;
+        zieltrainerAktualisieren();
+    }
+});
+
+document.getElementById("zieltrainerMiss").addEventListener("click", function () {
+    document.getElementById("zieltrainerMeldung").textContent = "Miss! Bleib beim aktuellen Ziel.";
+});
+
+document.getElementById("zieltrainerReset").addEventListener("click", function () {
+    zieltrainerLetztesZiel = "";
+    document.getElementById("zieltrainerMeldung").textContent = "Training zurückgesetzt.";
+    zieltrainerNeuesZiel();
+});
 
 /* ==========================================
    DARTVEXO – VEREINSZUGANG
