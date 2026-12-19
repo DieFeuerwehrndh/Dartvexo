@@ -619,10 +619,19 @@
             <h2 id="zieltrainerTitel">🎯 Doppeltrainer</h2>
             <p id="zieltrainerBeschreibung">Triff das angezeigte Doppelfeld.</p>
 
-            <div class="checkout-stand">
-                <p>Aktuelles Ziel</p>
-                <strong id="zieltrainerZiel">D20</strong>
-                <p id="zieltrainerFortschritt" aria-live="polite">0 von 1 Treffern</p>
+            <div class="zieltrainer-layout">
+                <div class="checkout-stand zieltrainer-zielstand">
+                    <p>Aktuelles Ziel</p>
+                    <strong id="zieltrainerZiel">D20</strong>
+                    <p id="zieltrainerFortschritt" aria-live="polite">0 von 1 Treffern</p>
+                </div>
+
+                <aside class="zieltrainer-statistik" aria-live="polite">
+                    <h3>📊 Deine Statistik</h3>
+                    <div><span>Versuche</span><strong id="zieltrainerVersuche">0</strong></div>
+                    <div><span>Treffer</span><strong id="zieltrainerTrefferGesamt">0</strong></div>
+                    <div><span>Trefferquote</span><strong id="zieltrainerQuote">0 %</strong></div>
+                </aside>
             </div>
 
             <div class="checkout-buttons aroundclock-buttons">
