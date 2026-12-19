@@ -1316,6 +1316,8 @@ let zieltrainerAktuellesZiel = 20;
 let zieltrainerBenoetigteTreffer = 1;
 let zieltrainerTreffer = 0;
 let zieltrainerLetztesZiel = "";
+let zieltrainerVersucheGesamt = 0;
+let zieltrainerTrefferGesamt = 0;
 
 function zieltrainerNeuesZiel() {
     const praefix = zieltrainerModus === "doppeltrainer" ? "D" : "T";
@@ -1336,17 +1338,32 @@ function zieltrainerAktualisieren() {
     document.getElementById("zieltrainerFortschritt").textContent = `${zieltrainerTreffer} von ${zieltrainerBenoetigteTreffer} Treffern`;
     document.getElementById("zieltrainerTitel").textContent = zieltrainerModus === "doppeltrainer" ? "🎯 Doppeltrainer" : "🎯 Tripletrainer";
     document.getElementById("zieltrainerBeschreibung").textContent = zieltrainerModus === "doppeltrainer" ? "Triff das angezeigte Doppelfeld." : "Triff das angezeigte Triplefeld.";
+    zieltrainerStatistikAktualisieren();
+}
+
+function zieltrainerStatistikAktualisieren() {
+    const quote = zieltrainerVersucheGesamt > 0
+        ? Math.round((zieltrainerTrefferGesamt / zieltrainerVersucheGesamt) * 100)
+        : 0;
+    document.getElementById("zieltrainerVersuche").textContent = zieltrainerVersucheGesamt;
+    document.getElementById("zieltrainerTrefferGesamt").textContent = zieltrainerTrefferGesamt;
+    document.getElementById("zieltrainerQuote").textContent = quote + " %";
 }
 
 function zieltrainerStarten(modus) {
     zieltrainerModus = modus;
     zieltrainerLetztesZiel = "";
+    zieltrainerVersucheGesamt = 0;
+    zieltrainerTrefferGesamt = 0;
     document.getElementById("zieltrainerMeldung").textContent = "Neues Ziel – viel Erfolg!";
     zieltrainerNeuesZiel();
 }
 
 document.getElementById("zieltrainerGetroffen").addEventListener("click", function () {
+    zieltrainerVersucheGesamt++;
+    zieltrainerTrefferGesamt++;
     zieltrainerTreffer++;
+    zieltrainerStatistikAktualisieren();
     if (zieltrainerTreffer >= zieltrainerBenoetigteTreffer) {
         document.getElementById("zieltrainerMeldung").textContent = "✅ Ziel geschafft! Das nächste Feld kommt.";
         zieltrainerNeuesZiel();
@@ -1357,12 +1374,16 @@ document.getElementById("zieltrainerGetroffen").addEventListener("click", functi
 });
 
 document.getElementById("zieltrainerMiss").addEventListener("click", function () {
+    zieltrainerVersucheGesamt++;
+    zieltrainerStatistikAktualisieren();
     document.getElementById("zieltrainerMeldung").textContent = "Miss! Bleib beim aktuellen Ziel.";
 });
 
 document.getElementById("zieltrainerReset").addEventListener("click", function () {
     zieltrainerLetztesZiel = "";
-    document.getElementById("zieltrainerMeldung").textContent = "Training zurückgesetzt.";
+    zieltrainerVersucheGesamt = 0;
+    zieltrainerTrefferGesamt = 0;
+    document.getElementById("zieltrainerMeldung").textContent = "Training und Statistik zurückgesetzt.";
     zieltrainerNeuesZiel();
 });
 
